@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070f20">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data:; worker-src blob:; object-src 'none'; base-uri 'none'">
+  <title>CallLeader · 打 Call 练习室</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<audio id="audio" preload="auto"></audio>
+<div id="app">
+  <header class="top">
+    <div class="brand"><img src="assets/icon.svg" alt=""><span>Call<span>Leader</span></span></div>
+    <nav aria-label="主导航">
+      <button id="learn" class="nav-link active"><i data-i="follow"></i>跟练</button>
+      <button id="library" class="nav-link"><i data-i="library"></i>曲库</button>
+      <button id="guide" class="nav-link"><i data-i="book"></i>动作图鉴</button>
+    </nav>
+    <div class="tools">
+      <button id="edit" class="subtle" title="编辑 Call 本" aria-label="编辑 Call 本"><i data-i="edit" data-s="17"></i><span>编辑 Call 本</span></button>
+      <b class="divider"></b>
+      <button class="bare key-help" id="help" title="快捷键（?）" aria-label="快捷键"><i data-i="keyboard" data-s="22"></i></button>
+      <button class="bare" id="settings" title="偏好设置" aria-label="偏好设置"><i data-i="settings" data-s="21"></i></button>
+    </div>
+  </header>
+  <main>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div id="stage" aria-label="3D 动作示范，拖动旋转，双击回正">
+      <canvas class="ground"></canvas><canvas class="model"></canvas><canvas class="light"></canvas>
+      <div id="fallback"><p>兼容模式 · 预渲染示范</p></div>
+      <button id="stage-message" aria-live="polite" tabindex="-1"></button>
+      <div class="camera" role="group" aria-label="示范视角">
+        <button id="zoom" class="bare" title="切换近景（Z）" aria-label="切换近景"><i data-i="expand" data-s="19"></i></button>
+        <button id="mirror" class="bare" title="镜像示范（M）" aria-label="镜像示范"><i data-i="mirror" data-s="19"></i></button>
+        <button id="resetView" class="bare" title="视角回正（R）" aria-label="视角回正"><i data-i="rotate" data-s="20"></i></button>
+      </div>
+      <div id="heyPop" aria-hidden="true">Hey!</div>
+    </div>
+    <section class="lesson" aria-label="跟练">
+      <div class="track">
+        <div class="art"><img id="cover" src="assets/kokoro.jpg" alt="歌曲封面"></div>
+        <div class="meta">
+          <h1 id="title">孤壊牢</h1>
+          <p><span id="artist">MyGO!!!!!</span><span id="album">跡暖空</span></p>
+        </div>
+        <button id="section" class="capsule" title="选择段落"><i data-i="music" data-s="16"></i><span id="section-name">前奏</span><i data-i="down" data-s="13"></i></button>
+      </div>
+      <div class="lyrics" id="lyrics">
+        <div class="lyric-body">
+          <div id="lyricText" lang="ja"></div>
+          <p class="reading" id="reading"></p>
+          <p class="translation" id="translation"></p>
+        </div>
+        <div id="instrument"><canvas id="wave" aria-label="乐曲波形"></canvas></div>
+        <div class="upcoming" id="upcoming"><span class="lyric-label">下一句</span><span id="nextLyric" lang="ja"></span></div>
+      </div>
+      <div class="commands">
+        <div class="pair">
+          <button id="current" class="cue current" title="查看当前动作要领">
+            <div class="cue-label"><span class="live-dot"></span><span id="nowLabel">当前动作</span><span class="val" id="count"></span></div>
+            <div class="action" id="currentAction"></div>
+            <p class="instruction" id="tip"></p>
+            <div class="meter" id="meter"></div>
+          </button>
+          <button id="next" class="cue next" title="跳到下一个动作">
+            <div class="cue-label"><i data-i="next" data-s="17"></i><span id="nextLabel">下个动作</span><span class="val" id="until"></span></div>
+            <div class="action" id="nextAction"></div>
+            <p class="instruction" id="nextTip"></p>
+            <div id="miniProgress"><b></b></div>
+          </button>
+        </div>
+        <div id="heyStrip" hidden></div>
+      </div>
+      <div class="beats">
+        <button class="tempo" id="clicker" title="打开或关闭节拍器（T）"><i data-i="beat" data-s="21"></i><strong id="tempo">182</strong> BPM</button>
+        <div id="pulses" role="group" aria-label="当前节拍"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+        <button id="practice" class="tooltext" title="跟拍测试（F）"><i data-i="target" data-s="18"></i><span>跟拍测试</span></button>
+      </div>
+    </section>
+    <section id="guideContent" hidden></section>
+  </main>
+  <footer id="player">
+    <div class="position">
+      <time id="elapsed">00:00</time>
+      <div id="timeline">
+        <div class="seek-line"><div id="played"></div><i id="seek-dot"></i><div id="markers"></div><div id="loop-area" hidden></div></div>
+        <input type="range" id="seek" min="0" max="215.574" step=".005" value="0" aria-label="歌曲进度">
+        <span id="hover-time" hidden></span>
+      </div>
+      <time id="duration">03:35</time>
+    </div>
+    <div class="control-bar">
+      <div class="player-left">
+        <button id="chapters" aria-label="分段练习" class="tooltext" title="分段练习（L）"><i data-i="list" data-s="19"></i><span>分段练习</span></button>
+        <button id="loop" aria-label="设置循环" class="tooltext" title="循环播放"><i data-i="loop" data-s="19"></i><span id="loopLabel">A-B 循环</span></button>
+      </div>
+      <div class="transport">
+        <button id="previousCue" class="bare" title="上个动作（Shift + ←）" aria-label="上个动作"><i data-i="prevCue" data-s="21"></i></button>
+        <button id="back" class="bare" title="后退 5 秒（←）" aria-label="后退 5 秒"><i data-i="back5" data-s="23"></i></button>
+        <button id="play" title="播放（空格）" aria-label="播放"><i data-i="play" data-s="29"></i></button>
+        <button id="forward" class="bare" title="前进 5 秒（→）" aria-label="前进 5 秒"><i data-i="next5" data-s="23"></i></button>
+        <button id="nextCue" class="bare" title="下个动作（Shift + →）" aria-label="下个动作"><i data-i="nextCue" data-s="21"></i></button>
+      </div>
+      <div class="player-right">
+        <button id="speed" title="播放速度">1.0×</button>
+        <div class="volume"><button class="bare" id="mute" title="静音（V）" aria-label="静音"><i data-i="volume" data-s="21"></i></button>
+        <input type="range" class="slider" id="vol" min="0" max="1" value=".75" step=".01" aria-label="音量"></div>
+        <button class="bare" id="full" title="全屏（Enter）" aria-label="全屏"><i data-i="full" data-s="20"></i></button>
+      </div>
+    </div>
+  </footer>
+  <div id="guidePlayer" hidden></div>
+  <div id="pop" class="popup" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="drop" hidden><i data-i="upload" data-s="48"></i>松开以导入本地歌曲</div>
+</div>
+<dialog id="modal"><div class="modal-top"><h2 id="modal-title"></h2><button class="bare" id="dismiss" aria-label="关闭"><i data-i="close" data-s="22"></i></button></div><div id="modal-body"></div></dialog>
+<dialog id="question"></dialog>
+<input id="files" type="file" accept="audio/*,.mp3,.ogg,.m4a,.wav,.flac,.aac,.opus,.lrc,.json" multiple hidden>
+<script src="app.js"></script>
+</body></html>

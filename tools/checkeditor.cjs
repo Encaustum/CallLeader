@@ -1,0 +1,50 @@
+const {chromium}=require('playwright');
+const fs=require('fs'),assert=require('assert').strict,{pathToFileURL}=require('url');
+(async()=>{
+ const b=await chromium.launch({channel:'msedge',headless:true});
+ try{
+ const p=await b.newPage({viewport:{width:1366,height:768}});
+ const shot=name=>p.screenshot({path:'.work/'+name+'.png'});
+ const errors=[];
+ p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)});
+ p.on('console',m=>{if(m.type()==='error')console.log(m.text())});
+ p.setDefaultTimeout(5500);
+ await p.goto(pathToFileURL('CallLeader/app/index.html').href);await p.click('#edit');
+ assert.equal(await p.locator('.ed-row').count(),26);
+ await p.click('[data-row="7"]');await shot('editor');
+ const dl=p.waitForEvent('download');await p.click('#edExport');
+ const down=await dl,chart=JSON.parse(fs.readFileSync(await down.path(),'utf8'));
+ assert.equal(chart.cues.filter(x=>x.hits).flatMap(x=>x.hits).length,21);
+ console.log('export OK',chart.lyrics.length,chart.bpm,chart.cues[7]);
+ await p.fill('#edHits','80,65');await p.click('#edSave');assert.ok(await p.isVisible('#edError'));
+ await p.click('#edPattern');await p.fill('#edShout','Hi!');
+ await p.click('#edListen');await p.waitForTimeout(500);await p.click('#edPlay');
+ await p.click('[data-edtab="lyrics"]');
+ await p.locator('#edInput').setInputFiles({name:'local.lrc',mimeType:'text/plain',buffer:Buffer.from('[00:00.000]开始|Intro|start\n[00:01.95]歌词 2\n[00:01.95]翻译 2\n[00:03.00]')});
+ await p.click('#question .primary');
+ await p.waitForFunction(()=>document.querySelector('#edText')?.value==='开始');assert.equal(await p.locator('#edText').inputValue(),'开始');await p.click('[data-row="1"]');
+ assert.equal(await p.locator('#edTranslation').inputValue(),'翻译 2');
+ await p.click('[data-edtab="cues"]');
+ const seek=async t=>p.locator('#edSeek').evaluate((s,t)=>{s.value=t;s.dispatchEvent(new Event('input'))},t);
+ await seek(7.12);await p.click('#edAdd');await p.selectOption('#edAction','sway');
+ await p.fill('#edSection','测试段落');await p.fill('#edTip','举手');
+ await p.click('#edSave');await p.waitForSelector('#modal',{state:'hidden'});
+ await p.reload();await p.waitForFunction(()=>document.querySelector('#nextLyric').textContent==='歌词 2');
+ const go=async t=>p.locator('#seek').evaluate((s,t)=>{s.value=t;s.dispatchEvent(new Event('input'))},t);
+ await go(7.5);
+ console.log('after reload',await p.innerText('#currentAction strong'),await p.innerText('#section-name'),await p.innerText('#tip'));
+ assert.equal(await p.innerText('#currentAction strong'),'雨刷');
+ await go(72);assert.equal(await p.innerText('#heyPop'),'Hi!');
+ await p.click('#edit');await p.locator('#edInput').setInputFiles({name:'broken.json',mimeType:'application/json',buffer:Buffer.from('{"test":1}')});
+ await p.waitForSelector('#edError',{state:'visible'});
+ await p.locator('#edInput').setInputFiles({name:'chart.call.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(chart))});
+ await p.click('#question .primary');await p.waitForFunction(()=>!document.querySelector('#question').open&&document.querySelectorAll('.ed-row').length===26);assert.equal(await p.locator('.ed-row').count(),26);
+ await p.click('#edUndo');assert.equal(await p.locator('.ed-row').count(),27);
+ await p.click('#edReset');await p.click('#question .primary');await p.click('#edSave');
+ await p.reload();await p.waitForSelector('#currentAction strong');await go(9.3);
+ assert.equal(await p.innerText('#currentAction strong'),'拍手');
+ await p.click('#edit');await p.fill('#edTitle','撤销这次改名');await p.click('#edUndo');assert.equal(await p.inputValue('#edTitle'),'孤壊牢');await p.fill('#edTitle','不应保存');await p.click('#dismiss');await p.click('#question .danger');
+ await p.waitForSelector('#modal',{state:'hidden'});assert.equal(await p.innerText('#title'),'孤壊牢');
+ assert.deepEqual(errors,[]);console.log('Editor checks passed');
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

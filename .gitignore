@@ -1,0 +1,42 @@
+# Build outputs, temporary dependencies, generated models and test artifacts
+/.work/
+/CallLeader/
+/model/
+/qa/
+node_modules/
+*.exe
+*.dll
+*.zip
+*.7z
+*.log
+*.tmp
+*.bak
+
+# User media, private cue sheets and recorded exports
+*.mp3
+*.mp4
+*.m4a
+*.ogg
+*.opus
+*.aac
+*.flac
+*.wav
+*.weba
+*.webm
+*.gif
+*.jpg
+*.jpeg
+*.lrc
+*.call.json
+*.local.json
+
+# Local profiles and configuration
+.env
+.env.*
+*.user
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
