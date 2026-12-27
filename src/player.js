@@ -92,7 +92,8 @@ export class Player{
     this.song=song;this.seekTarget=null;this.errorReported=false;
     const was=this.liveURL;
     this.liveURL=blob?URL.createObjectURL(blob):null;
-    this.audio.src=this.liveURL||song.src||'assets/kokoro.mp3';
+    if(this.liveURL)this.audio.src=this.liveURL;
+    else this.audio.removeAttribute('src');
     if(was)URL.revokeObjectURL(was);
     this.audio.preservesPitch=true;this.audio.load();this.rebuild();this.controls();
     this.setRate(this.options.rate);
@@ -108,6 +109,7 @@ export class Player{
     this.dirty=true;
   }
   async play(){
+    if(!this.liveURL)return false;
     if(this.options.metronome||this.options.voice)this.ticks.wake();
     if(this.loop&&(this.time<this.loop.a-.02||this.time>=this.loop.b-.006))this.seek(this.loop.a);
     else if(!this.loop&&(this.audio.ended||this.time>=this.song.duration-.015))this.seek(0);

@@ -1,4 +1,4 @@
-param([string]$Zip='CallLeader-1.2-win-x64.zip')
+param([string]$Zip='CallLeader-1.3-win-x64.zip')
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
@@ -52,7 +52,7 @@ try{
     $label=[CallLeaderTestWindow]::Window($p.Id,$false)
     Write-Output "Test directory: $test"
     Write-Output "Title: $label"
-    if(!$ok){throw 'Release did not report a song title'}
+    if(!$ok){throw 'Release did not report the start screen'}
     if(!(Test-Path -LiteralPath (Join-Path $test 'webview-test-data'))){throw 'No independent web profile'}
     Write-Output 'PASS: extracted native executable, local WebView2 and JavaScript entry point.'
 }finally{

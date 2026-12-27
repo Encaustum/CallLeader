@@ -1,10 +1,8 @@
 import {catalog} from './catalog.js';
 import {beatClock} from './timing.js';
-import {demo} from './kokoro.js';
-import {trackwaves} from './trackwaves.js';
+import {kokoroPlan} from './kokoro.js';
 import guideHashes from './guideHashes.json';
 import hashes from './tracks.json';
-import {linesFor} from './tracklines.js';
 
 // Beat numbers are zero based, relative to the local master. Each pattern was
 // fitted to that recording independently. A concert video has different cuts.
@@ -71,15 +69,14 @@ const pieces=[
 function piece(spec){
   const {page,bpm,offset,tempo,duration,album,plan}=spec;
   const {seconds}=beatClock(spec);
-  const song={id:'p'+page,src:'assets/p'+page+'.mp3',page,title:catalog[page-1].title,artist:'MyGO!!!!!',album,
-    duration,bpm,offset,tempo:tempo?.map(p=>({...p})),wave:trackwaves[page],cover:'assets/p'+page+'.jpg',
+  const song={id:'p'+page,page,title:catalog[page-1].title,artist:'MyGO!!!!!',album,
+    duration,bpm,offset,tempo:tempo?.map(p=>({...p})),
     cues:plan.map(([n,action,section='',attr])=>({at:n==null?0:+seconds(n).toFixed(4),action,section,...attr})),
-    lyrics:linesFor(page),origin:'sample'};
+    lyrics:[],origin:'sample'};
   return song;
 }
-export const builtIn=id=>Object.hasOwn(hashes,id);
-export const freshSong=id=>id==='kokoro'?demo():piece(pieces.find(s=>'p'+s.page===id));
-export const collection=()=>[demo(),...pieces.map(piece)];
+export const legacyId=id=>Object.hasOwn(hashes,id);
+export const freshSong=id=>id==='kokoro'?kokoroPlan():piece(pieces.find(s=>'p'+s.page===id));
 // Exact bytes are required for automatic deduplication. Different cuts of the
 // same title (including live versions) remain separate editable recordings.
 export async function identifyFile(file){
@@ -89,6 +86,6 @@ export async function identifyFile(file){
     const digest=Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
     const id=Object.keys(hashes).find(id=>hashes[id]===digest);
     const page=Number(Object.keys(guideHashes).find(p=>guideHashes[p]===digest));
-    if(id||page)return {id,page};
+    if(id||page)return {id,page:id?freshSong(id).page:page};
   }catch{}
 }

@@ -1,7 +1,8 @@
 // Each browser-level scenario runs in its own disposable Edge profile.
 const {spawnSync}=require('child_process'),fs=require('fs'),path=require('path');
 process.chdir(path.join(__dirname,'..'));
-const tests=['checkplayer','checkeditor','imports','drills','compat','score','rhythm','custom','repertoire'];
+fs.mkdirSync('qa',{recursive:true});
+const tests=['welcome','checkplayer','checkeditor','imports','drills','compat','score','rhythm','custom','repertoire'];
 if(process.argv.includes('--full'))tests.push('whole');
 let failed=0;
 const report=[];

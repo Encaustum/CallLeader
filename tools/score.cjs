@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('url'),assert=req
  try{
   const p=await b.newPage({viewport:{width:1250,height:760}}),errors=[];
   p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(15000);
-  await p.goto(pathToFileURL('CallLeader/app/index.html').href);
+  await p.goto(pathToFileURL('CallLeader/app/index.html').href);await require('./silent.cjs')(p);
   await p.waitForFunction(()=>document.querySelector('audio').readyState===4);
   await p.click('#chapters');await p.click('[data-tab="hey"]');await p.click('[data-repeat="0"]');
   await p.click('#practice');

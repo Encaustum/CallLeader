@@ -1,7 +1,7 @@
 import {icon} from './icons.js';
 import {$,$$,label,click,on,esc,toast,remember,recall,confirmAction} from './common.js';
 import {parseLrc,chartData,validate,fmt,unpackChart,readChartText} from './chart.js';
-import {collection,builtIn,freshSong,identifyFile} from './repertoire.js';
+import {legacyId,identifyFile} from './repertoire.js';
 import {catalog,matchGuide,guideUrl} from './catalog.js';
 import {autoGuide,statusOf,localTiming} from './templates.js';
 import {analyseFile,basicChart} from './detect.js';
@@ -79,7 +79,7 @@ export async function tags(file){
 const byFile=file=>file.name.toLowerCase().replace(/(?:\.call)?\.[^.]+$/,'');
 export class Library{
   constructor(app){
-    this.app=app;this.list=collection();this.showPages=false;this.ram=new Map();this.db=null;this.busy=false;
+    this.app=app;this.list=[];this.legacy=new Map();this.showPages=false;this.ram=new Map();this.db=null;this.busy=false;
     this.ready=this.init();
     click('library',()=>this.open());
     on('files','change',async e=>{
@@ -107,34 +107,25 @@ export class Library{
       for(const item of saved){
         try{
           const song=validate(item);
-          if(builtIn(song.id)){
-            if(song.origin!=='edited')continue;
-            const master=freshSong(song.id);
-            this.replace({...master,...song,page:song.page??master.page,src:master.src,cover:master.cover,wave:master.wave});
+          if(legacyId(song.id)){
+            // Old bundles stored the edited chart, without an audio blob.
+            if(song.origin==='edited')this.legacy.set(song.id,chartData(song));
           }else{
             song.page??=matchGuide(song.title,song.fingerprint?.split('~')[0])?.page;
             try{this.replace(autoGuide(song))}catch{this.replace(song)}
           }
         }catch{}
       }
-      this.list.sort((a,b)=>a.id==='kokoro'?-1:b.id==='kokoro'?1:(b.created||0)-(a.created||0));
-      const last=recall('song','kokoro');
-      if(!p.paused||p.time>0||this.app.dialogs.el.open)return;
+      this.list.sort((a,b)=>(b.created||0)-(a.created||0));
+      const last=recall('song',null);
+      if(!p.paused||p.time>0||this.app.dialogs.el.open||this.app.guide.active)return;
       const song=this.list.find(s=>s.id===last)||this.list[0];
-      if(song.id!=='kokoro'||song.origin==='edited')await this.load(song,false);
-    }catch{
-      this.db=null;
-      for(const master of this.list){
-        const saved=recall(master.id==='kokoro'?'backup':'backup-'+master.id,null);
-        if(saved)try{this.replace(validate({...master,...saved,origin:'edited'}))}catch{}
-      }
-      const current=this.list.find(s=>s.id===recall('song','kokoro'));
-      if(current&&p.paused&&!p.time&&!this.app.dialogs.el.open)await this.load(current,false);
-    }
+      if(song)await this.load(song,false);
+    }catch{this.db=null}
   }
   replace(song){
     const i=this.list.findIndex(s=>s.id===song.id);
-    if(i>=0)this.list[i]=song;else this.list.splice(1,0,song);
+    if(i>=0)this.list[i]=song;else this.list.unshift(song);
   }
   async put(song,blob){
     validate(song);
@@ -147,7 +138,7 @@ export class Library{
     }catch{}
     if(!persisted){
       if(blob)this.ram.set(song.id,blob);
-      if(builtIn(song.id)&&!this.db)persisted=remember(song.id==='kokoro'?'backup':'backup-'+song.id,chartData(song));
+
     }
     if(persisted||blob)this.replace(song);
     return persisted;
@@ -155,8 +146,8 @@ export class Library{
   async load(song,close=true){
     const {player:p}=this.app;
     try{
-      const blob=this.ram.get(song.id)||(!builtIn(song.id)&&this.db?await query(this.db,['audio'],'readonly',s=>s('audio').get(song.id)):null);
-      if(!builtIn(song.id)&&!blob)throw new Error('本地音频已失效，请重新导入');
+      const blob=this.ram.get(song.id)||(this.db?await query(this.db,['audio'],'readonly',s=>s('audio').get(song.id)):null);
+      if(!blob)throw new Error('本地音频已失效，请重新导入');
       this.app.guide.close(false);
       this.app.setSong(song,blob);
       remember('song',song.id);
@@ -212,10 +203,10 @@ export class Library{
         <span class="badge ${statusOf(s)==='已校准'?'verified':''}">${statusOf(s)}</span>
         ${icon(selected?'follow':'play',18)}</button>${ref(s.page)}
         <button class="bare" data-songedit="${i}" title="编辑 Call 本" aria-label="编辑${esc(s.title)}" ${this.busy?'disabled':''}>${icon('edit',17)}</button>
-        ${!builtIn(s.id)?`<button class="bare" data-remove="${i}" title="从曲库移除" aria-label="从曲库移除" ${this.busy?'disabled':''}>${icon('delete',17)}</button>`:'<span class="spacer"></span>'}
+        <button class="bare" data-remove="${i}" title="从曲库移除" aria-label="从曲库移除" ${this.busy?'disabled':''}>${icon('delete',17)}</button>
       </div>`;
     });
-    $('songs').innerHTML=rows.join('')||'<p class="muted empty">没有匹配的歌曲</p>';
+    $('songs').innerHTML=rows.join('')||`<p class="muted empty">${!search&&!this.list.length?'还没有歌曲，点击上方「添加歌曲」或拖入音频':'没有匹配的歌曲'}</p>`;
     $$('[data-add]').forEach(b=>b.onclick=()=>{if(!this.busy)$('files').click()});
     $$('[data-song]').forEach(b=>b.onclick=async()=>{
       const row=this.list[Number(b.dataset.song)];if(this.busy)return;
@@ -232,13 +223,17 @@ export class Library{
     $('importMusic').disabled=this.busy;$('dismiss').disabled=this.busy;
   }
   async remove(song){
-    if(this.busy||builtIn(song.id))return;
+    if(this.busy)return;
     if(!await confirmAction('从曲库移除？','将移除《'+song.title+'》和已编辑的 Call 本，电脑上的原始音乐文件会保留。','移除',true))return;
     try{
       if(this.db)await query(this.db,['audio','songs'],'readwrite',s=>{s('audio').delete(song.id);s('songs').delete(song.id)});
       this.ram.delete(song.id);
       this.list=this.list.filter(s=>s.id!==song.id);
-      if(this.app.player.song.id===song.id)await this.load(this.list[0],false);
+      if(this.app.player.song.id===song.id){
+        if(!this.list.length||!await this.load(this.list[0],false))this.app.setSong();
+      }
+      if(!$('arrangeImport').hidden)$('arrangeImport').hidden=true;
+      $('importStatus').hidden=true;
       this.renderList();toast('已移出曲库');
     }catch{toast('移除失败，请重试')}
   }
@@ -263,20 +258,21 @@ export class Library{
         const lrc=files.find(f=>/\.lrc$/i.test(f.name)&&byFile(f)===byFile(file));
         const recording=await identifyFile(file),match=recording?.id;
         if(match&&!chart&&!lrc){
-          const existing=this.list.find(s=>s.id===match);
-          imported.push(existing);messages.push('《'+existing.title+'》已在曲库，保留现有 Call 本');continue;
+          const existing=this.list.find(s=>s.recording===match);if(existing){
+          imported.push(existing);messages.push('《'+existing.title+'》已在曲库，保留现有 Call 本');continue;}
         }
         const guide=catalog[recording?.page-1]||matchGuide(meta.title,file.name);
-        const analysis=match?freshSong(match):await analyseFile(file,duration);
+        const analysis=await analyseFile(file,duration);
         const {bpm=120,offset=0,wave=[],confidence=0}=analysis||{};
         let song={...meta,page:guide?.page,id:crypto.randomUUID?.()||'local-'+Date.now()+'-'+index,
-          fingerprint,created:Date.now(),duration,bpm,offset,wave,confidence,
+          fingerprint,recording:match,created:Date.now(),duration,bpm,offset,wave,confidence,
           lyrics:[],origin:'auto',cues:basicChart(duration,bpm,offset,wave)};
-        if(match){
-          const {cues,lyrics,tempo,page}=analysis;
-          Object.assign(song,{cues,lyrics,tempo,page,origin:'sample'});
-        }
-        if(!match&&guide)try{song=autoGuide(song,!!recording?.page)}catch{messages.push('未能套用编排，请从对齐开头里手动选择')}
+        if(guide)try{song=autoGuide(song,!!recording?.page)}catch{messages.push('未能套用编排，请从对齐开头里手动选择')}
+        const prior=match&&(this.legacy.get(match)||recall(match==='kokoro'?'backup':'backup-'+match,null));
+        if(prior&&!chart)try{
+          song=unpackChart(song,prior);
+          messages.push('已恢复旧版保存的 Call 本');
+        }catch{messages.push('旧版编排与当前音频不兼容，已保留原记录')}
         if(song.page)messages.push('《'+song.title+'》匹配 P'+song.page+' · '+(song.origin==='auto'?
           (song.page===23?'原指南占位，保留节拍草稿':'时长差异较大，可在「对齐开头」手动套用'):
           '已套用 Call 本 · '+statusOf(song)));

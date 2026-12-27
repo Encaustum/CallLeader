@@ -5,7 +5,7 @@ const sharp=require('sharp'),{chromium}=require('playwright'),{pathToFileURL}=re
   const p=await b.newPage({viewport:{width:1280,height:768}}),errors=[];
   const missing=[];p.on('requestfailed',r=>{if(r.url().endsWith('.webp'))missing.push(r.url())});
   p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5500);
-  await p.goto(pathToFileURL('CallLeader/app/index.html').href);
+  await p.goto(pathToFileURL('CallLeader/app/index.html').href);await require('./silent.cjs')(p);
   await p.waitForSelector('#stage.offline');
   const verify=async()=>{
     await p.waitForTimeout(300);

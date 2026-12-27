@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$File='CallLeader-1.2-win-x64.zip')
+param([string]$File='CallLeader-1.3-win-x64.zip')
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 if($File -notmatch '^[A-Za-z0-9._-]+\.zip$'){throw 'Use a plain ZIP filename in the project folder.'}
@@ -9,12 +9,8 @@ $zip=Join-Path (Get-Location) $File
 $dir=Join-Path (Get-Location) 'CallLeader'
 $manual=(-join([char[]]@(0x4F7F,0x7528,0x8BF4,0x660E)))+'.txt'
 $manifest=@('CallLeader.exe','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll',
- 'WebView2Loader.dll',$manual,'app/index.html','app/app.js','app/style.css','app/assets/icon.svg','app/assets/kokoro.jpg',
- 'app/assets/kokoro.mp3','licenses/three.txt','licenses/WebView2.txt','licenses/WebView2-NOTICE.txt')
-foreach($p in 10,22,27,28,33){
-    $manifest+="app/assets/p$p.mp3"
-    $manifest+="app/assets/p$p.jpg"
-}
+ 'WebView2Loader.dll',$manual,'app/index.html','app/app.js','app/style.css','app/assets/icon.svg','NOTICE.md',
+ 'licenses/three.txt','licenses/WebView2.txt','licenses/WebView2-NOTICE.txt')
 foreach($key in 'backbeat','ready','clap','jump','jump-still','swing','lift','fast','spin','hey','hey-still','sway','rest'){
     $manifest+="app/assets/poses/$key.webp"
 }

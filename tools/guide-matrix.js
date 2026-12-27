@@ -48,9 +48,9 @@ assert.equal(matchGuide('步拾道').page,21);
 assert.equal(matchGuide('栞的歌'),null);
 fs.mkdirSync('qa',{recursive:true});
 fs.writeFileSync('qa/guide-matrix.json',JSON.stringify(rows,null,2));
-const report=['# 离线 Call 本曲目表','','点分 P 号可打开应援指南。曲库随附 6 首音频，其余需导入本地歌曲。','',
+const report=['# 离线 Call 本曲目表','','点分 P 号可打开应援指南。软件不附带音频，请自行导入本地歌曲。','',
 '按本地录音编排的 11 首可识别对应文件。其他版本请用「编辑 Call 本 → 对齐开头」核对时间。视频编排保留动作切换顺序和相对时间，连续动作的内部分界为估计值。','',
 '| 分 P | 曲名 | 编排依据 | 音频 | 备注 |','|---|---|---|---|---|',
-...catalog.map(({page,title,status})=>`| [P${page}](${guideUrl(page)}) | ${title} | ${page===23?'无编排':localTiming(page)?'本地录音':'视频时间'} | ${[10,20,22,27,28,33].includes(page)?'随附':'自行导入'} | ${page===23?'视频占位，仅生成节拍草稿':page===39?'仅 TV Size':status||'—'} |`)];
+...catalog.map(({page,title,status})=>`| [P${page}](${guideUrl(page)}) | ${title} | ${page===23?'无编排':localTiming(page)?'本地录音':'视频时间'} | 自行导入 | ${page===23?'视频占位，仅生成节拍草稿':page===39?'仅 TV Size':status||'—'} |`)];
 fs.writeFileSync('Call本曲目表.md',report.join('\n')+'\n');
 console.log('PASS',rows.length,'guides, 11 locally timed, 5 tempos, 5 translations, main and alternate');

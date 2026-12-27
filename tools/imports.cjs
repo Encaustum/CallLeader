@@ -15,7 +15,7 @@ const assert=require('assert').strict,fs=require('fs'),{chromium}=require('playw
   await p.locator('#files').setInputFiles(files);
   await p.waitForFunction(()=>document.querySelector('#importStatus')?.innerText.includes('已载入')&&!document.querySelector('#importMusic').disabled);
   console.log('status',await p.innerText('#importStatus'));console.log('list',await p.innerText('#songs'));
-  assert.equal(await p.locator('[data-song]').count(),10);
+  assert.equal(await p.locator('[data-song]').count(),4);
   assert.ok((await p.innerText('#importStatus')).includes('无法配对'));
   await p.screenshot({path:'.work/imports.png'});
   const row=n=>p.locator('[data-song]').filter({hasText:n});
@@ -27,7 +27,7 @@ const assert=require('assert').strict,fs=require('fs'),{chromium}=require('playw
     await p.click('#library');
   }
   await p.locator('#files').setInputFiles('.work/drills.wav');await p.waitForFunction(()=>document.querySelector('#importStatus')?.innerText.includes('已在曲库中'));
-  assert.equal(await p.locator('[data-song]').count(),10);await p.click('#dismiss');
+  assert.equal(await p.locator('[data-song]').count(),4);await p.click('#dismiss');
   await p.reload();await p.waitForFunction(()=>document.querySelector('#title').textContent==='drills');
   assert.equal(await p.innerText('#tempo'),'130');assert.equal(await p.innerText('#lyricText'),'独立歌词');
   assert.equal(await p.innerText('#translation'),'翻译');

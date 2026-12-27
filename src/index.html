@@ -11,7 +11,7 @@
 </head>
 <body>
 <audio id="audio" preload="auto"></audio>
-<div id="app">
+<div id="app" class="empty-library">
   <header class="top">
     <div class="brand"><img src="assets/icon.svg" alt=""><span>Call<span>Leader</span></span></div>
     <nav aria-label="主导航">
@@ -39,12 +39,20 @@
       </div>
       <div id="heyPop" aria-hidden="true">Hey!</div>
     </div>
+    <section id="welcome" aria-label="开始跟练">
+      <button id="startCatalog" title="查看曲目表"><i data-i="book" data-s="17"></i>38 份离线 Call 本　›</button>
+      <h1>从一首歌开始<span>跟练</span></h1>
+      <p>拖入本地音乐，自动匹配应援动作。<br>也可以自己切段、编排喊点和拍手节奏。</p>
+      <div><button id="startImport" class="btn primary"><i data-i="upload" data-s="19"></i>导入歌曲</button>
+      <button id="startGuide" class="btn"><i data-i="book" data-s="18"></i>先学动作</button></div>
+      <small>支持 MP3、WAV、FLAC 等格式 · 音乐仅保存在本机</small>
+    </section>
     <section class="lesson" aria-label="跟练">
       <div class="track">
-        <div class="art"><img id="cover" src="assets/kokoro.jpg" alt="歌曲封面"></div>
+        <div class="art"><img id="cover" src="assets/icon.svg" alt="歌曲封面"></div>
         <div class="meta">
-          <h1 id="title">孤壊牢</h1>
-          <p><span id="artist">MyGO!!!!!</span><span id="album">跡暖空</span></p>
+          <h1 id="title"></h1>
+          <p><span id="artist"></span><span id="album"></span></p>
         </div>
         <button id="section" class="capsule" title="选择段落"><i data-i="music" data-s="16"></i><span id="section-name">前奏</span><i data-i="down" data-s="13"></i></button>
       </div>
@@ -75,7 +83,7 @@
         <div id="heyStrip" hidden></div>
       </div>
       <div class="beats">
-        <button class="tempo" id="clicker" title="打开或关闭节拍器（T）"><i data-i="beat" data-s="21"></i><strong id="tempo">182</strong> BPM</button>
+        <button class="tempo" id="clicker" title="打开或关闭节拍器（T）"><i data-i="beat" data-s="21"></i><strong id="tempo">120</strong> BPM</button>
         <div id="pulses" role="group" aria-label="当前节拍"><span>1</span><span>2</span><span>3</span><span>4</span></div>
         <button id="practice" class="tooltext" title="跟拍测试（F）"><i data-i="target" data-s="18"></i><span>跟拍测试</span></button>
       </div>
@@ -87,10 +95,10 @@
       <time id="elapsed">00:00</time>
       <div id="timeline">
         <div class="seek-line"><div id="played"></div><i id="seek-dot"></i><div id="markers"></div><div id="loop-area" hidden></div></div>
-        <input type="range" id="seek" min="0" max="215.574" step=".005" value="0" aria-label="歌曲进度">
+        <input type="range" id="seek" min="0" max="4" step=".005" value="0" aria-label="歌曲进度">
         <span id="hover-time" hidden></span>
       </div>
-      <time id="duration">03:35</time>
+      <time id="duration">00:00</time>
     </div>
     <div class="control-bar">
       <div class="player-left">

@@ -20,9 +20,9 @@ const expected=[
    return await p.evaluate(()=>['currentAction','count','nextAction','lyricText','tempo','section-name','tip'].map(id=>document.getElementById(id).textContent.trim()));
   };
   const shot=async name=>p.screenshot({path:'qa/'+name+'.png'});
-  await p.goto(pathToFileURL('CallLeader/app/index.html').href);
+  await p.goto(pathToFileURL('CallLeader/app/index.html').href);await require('./silent.cjs')(p,true);
   await p.click('#library');await p.waitForSelector('#songs img');
-  await p.waitForFunction(()=>[...document.querySelectorAll('#songs img')].every(el=>el.naturalWidth===640));
+  await p.waitForFunction(()=>[...document.querySelectorAll('#songs img')].every(el=>el.naturalWidth>0));
   assert.equal(await p.locator('[data-song]').count(),6);
   await p.waitForTimeout(120);await shot('library');
   await p.click('#guideTab');assert.equal(await p.locator('.page-row').count(),39);
@@ -66,7 +66,7 @@ const expected=[
       await p.waitForFunction(()=>!document.querySelector('audio').paused&&document.querySelector('audio').readyState>=2);
       const start=await el('audio').evaluate(a=>a.currentTime);
       assert.ok(start<sing[0].at&&start>=sing[0].at-4*60/bpm-.02,'pre-roll '+start);
-      const s=await seek(sing[0].at+.85);assert.ok(s[3],s.join('/'));
+      const s=await seek(sing[0].at+.85);assert.equal(s[3],'');
       await p.waitForTimeout(150);await shot('sing'+page);
       const end=cues[cues.indexOf(sing[0])+1].at;
       await seek(end-.17);await p.click('#play');

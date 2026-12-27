@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  const shot=async name=>p.screenshot({path:'qa/'+name+'.png'});
  const read=async()=>p.locator('[data-pad][aria-pressed="true"]').evaluateAll(btns=>btns.map(b=>+b.dataset.pad+1));
  const exp=async()=>{const dl=p.waitForEvent('download');await p.click('#edExport');return JSON.parse(fs.readFileSync(await (await dl).path(),'utf8'))};
- await p.goto(pathToFileURL('CallLeader/app/index.html').href);
+ await p.goto(pathToFileURL('CallLeader/app/index.html').href);await require('./silent.cjs')(p);
  await go(8);await p.click('#edit');await p.waitForSelector('#edRhythm');
  assert.deepEqual(await read(),[2,4,6,8]);
  await p.click('[data-clap="11111111"]');assert.equal((await read()).length,8);

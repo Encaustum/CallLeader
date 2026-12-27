@@ -1,6 +1,4 @@
 // The timing here is measured against the user's local stereo master, not the live recording.
-import {wave} from './wave.js';
-import {linesFor} from './tracklines.js';
 
 const bpm=182, offset=.458;
 const sec=n=>+(offset+60*n/bpm).toFixed(4);
@@ -15,15 +13,15 @@ const plan=[
   [528,'fast','末副歌','spin'],[544,'hey'],[576,'swing'],[588,'lift'],
   [592,'swing','尾奏'],[633,'rest']
 ];
-export function demo(){
+export function kokoroPlan(){
   return {
-    id:'kokoro',page:20,src:'assets/kokoro.mp3',title:'孤壊牢',artist:'MyGO!!!!!',album:'跡暖空',duration:215.574,
-    bpm,offset,cover:'assets/kokoro.jpg',wave,
+    id:'kokoro',page:20,title:'孤壊牢',artist:'MyGO!!!!!',album:'跡暖空',duration:215.574,
+    bpm,offset,
     cues:plan.map(([n,action,section,alt])=>({
       at:n===null?0:sec(n),action,section:section||'',alt,
       ...(action==='hey'?{hits:[1,3,5,9,11,17,19].map(k=>sec(n+k)),shout:'Hey!'}:{})
     })),
-    lyrics:linesFor(20),
+    lyrics:[],
     origin:'sample'
   };
 }

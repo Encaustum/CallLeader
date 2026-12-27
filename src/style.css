@@ -784,3 +784,24 @@ kbd{padding:2px 6px;background:#99bbea13;color:#eaf3ff;font:13px var(--sans);bor
 .align-inner>.btn-row{justify-content:flex-end}
 @media(max-width:760px){.align-inner{padding:14px;gap:12px}.align-grid{grid-template-columns:1fr;gap:10px}.align-grid .btn{font-size:12px;padding-inline:7px}}
 @media(max-width:600px){#edAlign{padding:3px 6px;font-size:12px}.ed-cutter{flex-wrap:wrap}.ed-rail{min-width:65px}}
+
+#app.empty-library:not(.guiding){grid-template-rows:var(--top) 1fr}
+#app.empty-library :is(.lesson,#player,#edit,#edit+.divider),#welcome{display:none}
+#app.empty-library:not(.guiding) #welcome{
+  position:relative;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;
+  margin-left:calc(var(--pad) * 1.45);width:48%;height:100%;gap:clamp(14px,3vh,36px);z-index:1}
+#startCatalog{color:var(--cyan);font-size:15px;font-weight:600}
+#welcome h1{font-size:clamp(28px,3.55vw,68px);letter-spacing:-.04em;line-height:1.27}
+#welcome h1 span{color:var(--cyan)}
+#welcome p{font-size:clamp(14px,1.26vw,23px);color:#c6d9f5;line-height:1.9}
+#welcome small{color:#93abc9;font-size:clamp(12px,.94vw,16px)}
+#welcome>div{display:flex;gap:12px}
+#welcome .btn{height:clamp(42px,6.2vh,62px);padding:0 clamp(16px,1.9vw,36px);font-size:clamp(15px,1.17vw,20px)}
+@media(max-width:760px){
+ #app.empty-library:not(.guiding) #stage{top:0;bottom:46%;left:0;right:0;height:auto;width:auto}
+ #app.empty-library:not(.guiding) #welcome{top:54%;height:46%;width:100%;margin:0;align-items:center;text-align:center;gap:clamp(8px,1.7vh,16px);padding-inline:10px}
+ #welcome p{font-size:13px;line-height:1.65}#welcome small{font-size:11px}
+ #startCatalog{font-size:13px}
+}
+@media(max-height:660px) and (max-width:760px){#welcome small{display:none}}
+

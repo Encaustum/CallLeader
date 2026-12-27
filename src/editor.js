@@ -4,7 +4,7 @@ import {actions} from './motion.js';
 import {icon} from './icons.js';
 import {fmt,parseTime,defaultHits,validate,unpackChart,indexAt,chartData,parseLrc,readChartText} from './chart.js';
 import {basicChart} from './detect.js';
-import {freshSong,builtIn} from './repertoire.js';
+
 import {cutCue,bindWave} from './cut.js';
 import {rhythmEditor,writeRhythm} from './rhythmUI.js';
 import {clapName,lifts} from './rhythm.js';
@@ -29,7 +29,7 @@ export class Editor{
   get end(){return this.items[this.index+1]?.at??this.draft.duration}
   async open(){
     await this.app.library.ready;
-    if(this.app.library.busy)return;
+    if(this.app.library.busy||!this.p.liveURL)return;
     this.app.guide.close(false);
     const p=this.p;
     this.resume=!p.paused;p.pause();this.originalTime=p.time;
@@ -90,7 +90,7 @@ export class Editor{
          <button id="edImport" class="btn small" title="导入 Call 本 JSON 或 LRC 歌词">${icon('upload',15)}导入 JSON / LRC</button>
          <button id="edExport" class="btn small">${icon('download',15)}导出 JSON</button>
          <button id="edBlank" class="btn small" title="保留音频与歌词，从头编排">从零编排</button>
-         <button id="edReset" class="btn small">${builtIn(p.song.id)?'恢复原版':'重排基础练习'}</button>
+         <button id="edReset" class="btn small">重排基础练习</button>
         </div>
         <div class="btn-row">
          <button id="edUndo" class="bare" title="撤销修改" aria-label="撤销修改">${icon('undo',18)}</button>
@@ -401,12 +401,11 @@ export class Editor{
     }catch(e){this.problem(e.message)}
   }
   async reset(){
-    const builtin=builtIn(this.draft.id);
+
     if(!this.syncMeta())return;
-    if(!await confirmAction(builtin?'恢复随附 Call 本？':'重新生成基础动作？',builtin?'恢复歌曲信息、动作和歌词的初始版本，可在保存前撤销。':'用当前 BPM 和首拍重排动作，保留歌词。','继续'))return;
+    if(!await confirmAction('重新生成基础动作？','用当前 BPM 和首拍重排动作，保留歌词。','继续'))return;
     this.snapshot();
-    if(builtin)this.draft=freshSong(this.draft.id);
-    else{
+    {
       const {duration,bpm,offset,wave}=this.draft;
       this.draft.tempo=[];this.draft.cues=basicChart(duration,bpm,offset,wave);
     }

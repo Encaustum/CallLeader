@@ -148,7 +148,7 @@ export function controls(app){
       <h4>跟拍测试</h4>
       <p class="muted">按 F 进入测试，做动作时再按 F 或点角色下方的提示条。拍手按亮起的数字，里打和里跳按第 2、4 拍，前挥按第 1、3 拍，快挥每拍一次，上举在到顶时按。在 Hey 段只按喊点。测试只统计按键和点击，不调用摄像头或麦克风。</p>
       <h4>快捷键</h4><dl>${keys.map(([n,k])=>`<div class="shortcut">${n}<kbd>${k}</kbd></div>`).join('')}</dl>
-      <div class="callout">${icon('info',17)}<span>《${esc(p.song.title)}》${p.song.page?'对应':'可以参考'} <a href="${guideUrl(p.song.page)}" target="_blank" rel="noreferrer">MyGO!!!!! 全曲目应援指南${p.song.page?' P'+catalog[p.song.page-1].page:''}</a>。${p.song.origin==='auto'?'当前为自动生成的节拍草稿，请对照指南调整动作。':p.song.origin==='guide'?'动作取自指南。请在「编辑 Call 本 → 对齐开头」检查版本差异。':p.song.origin==='sample'?'歌词按本地歌曲听写，释义供跟练。':''}请遵守现场规则，有空间限制时可在设置里开启原地跟练。<br>角色参考所提供的 GIF 和设定图 · © BanG Dream! Project</span></div>`);
+      <div class="callout">${icon('info',17)}<span>${p.liveURL?'《'+esc(p.song.title)+'》':''}${p.song.page?'对应':'可以参考'} <a href="${guideUrl(p.song.page)}" target="_blank" rel="noreferrer">MyGO!!!!! 全曲目应援指南${p.song.page?' P'+catalog[p.song.page-1].page:''}</a>。${p.song.origin==='auto'?'当前为自动生成的节拍草稿，请对照指南调整动作。':p.song.origin==='guide'?'动作取自指南。请在「编辑 Call 本 → 对齐开头」检查版本差异。':''}请遵守现场规则，有空间限制时可在设置里开启原地跟练。<br>角色声明　示范简模为非官方参考建模，未指定为任何原作角色，仅供非商业学习与交流。原作相关权利归各自权利人。</span></div>`);
   }
   const native=!!window.chrome?.webview&&location.hostname==='callleader.local';
   async function toggleFull(){
@@ -202,6 +202,10 @@ export function controls(app){
       if(!['z','r','m','enter','?'].includes(key))return;
     }
     if(!d.pop.hidden&&key!=='tab')d.hidePop();
+    if(!p.liveURL&&!app.guide.active){
+      if(key===' '){e.preventDefault();$('startImport').click();return}
+      if(!['z','r','m','enter','?','escape','v'].includes(key))return;
+    }
     const cmd={
       ' ':()=>p.toggle(),'enter':toggleFull,'?':help,
       arrowleft:()=>e.shiftKey?p.moveCue(-1):p.seek(p.time-5,true),

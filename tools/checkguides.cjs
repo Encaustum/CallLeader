@@ -17,7 +17,7 @@ const files=names.map(n=>fs.readdirSync('.').find(file=>file.includes(n)&&file.e
   await p.goto(pathToFileURL('CallLeader/app/index.html').href);
   await p.click('#library');await el('files').setInputFiles(files);await waitImport();
   console.log(await el('importStatus').innerText());
-  assert.equal(await p.locator('[data-song]').count(),11);
+  assert.equal(await p.locator('[data-song]').count(),5);
   const list=(await songs()).sort((a,b)=>a.page-b.page);
   assert.deepEqual(list.map(c=>c.page),[1,5,6,9,29]);assert(list.every(c=>c.origin==='timed'));
   const result=list.map(({title,page,bpm,offset,cues})=>({title,page,bpm,offset,actions:cues.length,hits:cues.flatMap(c=>c.hits||[]).length}));

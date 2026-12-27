@@ -6,7 +6,7 @@ try{
 const p=await b.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
 p.on('pageerror',e=>console.error(e.stack));
 p.on('console',m=>{if(m.type()!=='log')console.log(m.text().slice(0,300))});
-await p.goto(url.pathToFileURL('CallLeader/app/index.html').href);
+await p.goto(url.pathToFileURL('CallLeader/app/index.html').href);await require('./silent.cjs')(p);
 await p.waitForFunction(()=>document.querySelector('#currentAction').textContent.trim().length>0,{},{timeout:6500});
 console.log(await p.locator('#audio').evaluate(a=>[a.readyState,a.duration,a.currentSrc]));
 for(const [w,h,t,name] of JSON.parse(process.argv[2]||'[[1440,900,0,"main"],[1280,720,40.51,"lyric"],[1366,768,72,"hey"],[1040,660,11.95,"clap"]]')){

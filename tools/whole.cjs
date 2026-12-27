@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),fs=require('fs'),{pathToFileURL}=require(
   const p=await b.newPage({viewport:{width:1280,height:780}}),errors=[];
   p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)});
   p.on('crash',()=>errors.push('crash'));
-  await p.goto(pathToFileURL('CallLeader/app/index.html').href);
+  await p.goto(pathToFileURL('CallLeader/app/index.html').href);await require('./silent.cjs')(p);
   await p.waitForFunction(()=>document.querySelector('audio').readyState===4);
   await p.evaluate(()=>{
    const el=s=>document.querySelector(s),a=el('audio'),hey=el('#heyPop'),sec=el('#section-name'),act=el('#currentAction'),cc=el('#count');
@@ -47,7 +47,7 @@ const {chromium}=require('playwright'),fs=require('fs'),{pathToFileURL}=require(
   log.errors=errors;console.log(JSON.stringify(log));
   fs.mkdirSync('qa',{recursive:true});fs.writeFileSync('qa/full-run.json',JSON.stringify(log,null,2));
   assert.deepEqual(errors,[]);assert.equal(log.calls.length,21);assert.equal(log.poses.length,26);
-  assert.equal(log.reversed,0);assert.deepEqual(log.invalidPrompts,[]);assert.equal(log.lyricChanges,57);assert.equal(log.endUI,'播放');
+  assert.equal(log.reversed,0);assert.deepEqual(log.invalidPrompts,[]);assert.equal(log.lyricChanges,0);assert.equal(log.endUI,'播放');
   assert.ok(log.heyErrorMs.every(x=>Math.abs(x)<120));
   await p.click('#play');await p.waitForTimeout(610);
   const t=await p.evaluate(()=>document.querySelector('audio').currentTime);

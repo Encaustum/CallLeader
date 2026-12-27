@@ -9,7 +9,7 @@ const fs=require('fs'),assert=require('assert').strict,{pathToFileURL}=require('
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)});
  p.on('console',m=>{if(m.type()==='error')console.log(m.text())});
  p.setDefaultTimeout(5500);
- await p.goto(pathToFileURL('CallLeader/app/index.html').href);await p.click('#edit');
+ await p.goto(pathToFileURL('CallLeader/app/index.html').href);await require('./silent.cjs')(p);await p.click('#edit');
  assert.equal(await p.locator('.ed-row').count(),26);
  await p.click('[data-row="7"]');await shot('editor');
  const dl=p.waitForEvent('download');await p.click('#edExport');
@@ -40,7 +40,7 @@ const fs=require('fs'),assert=require('assert').strict,{pathToFileURL}=require('
  await p.locator('#edInput').setInputFiles({name:'chart.call.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(chart))});
  await p.click('#question .primary');await p.waitForFunction(()=>!document.querySelector('#question').open&&document.querySelectorAll('.ed-row').length===26);assert.equal(await p.locator('.ed-row').count(),26);
  await p.click('#edUndo');assert.equal(await p.locator('.ed-row').count(),27);
- await p.click('#edReset');await p.click('#question .primary');await p.click('#edSave');
+ await p.click('#edAlign');await p.selectOption('#alignSource','20');await p.click('#alignApply');await p.click('#question .primary');await p.click('#edSave');
  await p.reload();await p.waitForSelector('#currentAction strong');await go(9.3);
  assert.equal(await p.innerText('#currentAction strong'),'拍手');
  await p.click('#edit');await p.fill('#edTitle','撤销这次改名');await p.click('#edUndo');assert.equal(await p.inputValue('#edTitle'),'孤壊牢');await p.fill('#edTitle','不应保存');await p.click('#dismiss');await p.click('#question .danger');

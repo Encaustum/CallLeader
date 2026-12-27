@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('assert').strict,{pathToFi
   const p=await b.newPage({viewport:{width:1366,height:768}}),errors=[];
   const shot=async n=>p.screenshot({path:'.work/'+n+'.png'});
   p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)});p.setDefaultTimeout(6000);
-  await p.goto(pathToFileURL('CallLeader/app/index.html').href);
+  await p.goto(pathToFileURL('CallLeader/app/index.html').href);await require('./silent.cjs')(p);
   await p.waitForFunction(()=>document.querySelector('#audio').readyState===4);
   const go=async t=>p.locator('#seek').evaluate((s,t)=>{s.value=t;s.dispatchEvent(new Event('input'))},t);
   const audio=()=>p.locator('#audio').evaluate(a=>({t:a.currentTime,playing:!a.paused}));

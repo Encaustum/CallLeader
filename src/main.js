@@ -1,4 +1,4 @@
-import {demo} from './kokoro.js';
+
 import {Stage} from './stage.js';
 import {Player} from './player.js';
 import {Lesson} from './lesson.js';
@@ -32,11 +32,22 @@ function frame(now){update(now);requestAnimationFrame(frame)}
 app.refresh=()=>update(performance.now(),true);
 app.setGuide=g=>{guide=g;app.refresh()};
 app.save=()=>{remember('options',options);player.dirty=true};
-app.setSong=(s,data)=>{player.setSong(s,data);app.refresh()};
+// The guide needs a beat clock and a resting pose even before the first import.
+app.setSong=(s,data)=>{
+  const empty=!s;
+  $('app').classList.toggle('empty-library',empty);
+  $('edit').disabled=empty;
+  player.setSong(s||{id:null,title:'导入歌曲',artist:'',duration:4,bpm:120,offset:0,
+    cues:[{at:0,action:'ready'}],lyrics:[],wave:[]},data);
+  app.refresh();
+};
 app.dialogs=new Dialogs();
 app.guide=new Guide(app);
 controls(app);
-app.setSong(demo());
+app.setSong();
+click('startImport',()=>$('files').click());
+click('startGuide',()=>app.openGuide('clap'));
+click('startCatalog',async()=>{await app.library.open();$('guideTab').click()});
 requestAnimationFrame(frame);
 click('play',()=>player.toggle());
 on('seek','input',()=>{player.seek(+$('seek').value,true);app.refresh()});

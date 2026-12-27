@@ -6,23 +6,10 @@ New-Item -ItemType Directory -Force -Path "$dest\assets\poses" | Out-Null
 Copy-Item -Path "$source\assets\poses\*.webp" -Destination "$dest\assets\poses"
 Copy-Item -LiteralPath "$source\index.html","$source\style.css" -Destination $dest
 Copy-Item -LiteralPath "$source\assets\icon.svg" -Destination "$dest\assets"
-$masters=Get-Content -Raw -LiteralPath "$source\tracks.json" | ConvertFrom-Json
-$tracks=@{}
-foreach ($entry in $masters.PSObject.Properties) {
-    $base=$entry.Name
-    $media="$dest\assets\$base.mp3"
-    Copy-Item -LiteralPath "$source\assets\$base.jpg" -Destination "$dest\assets"
-    if(!(Test-Path -LiteralPath $media)){
-        if(!$tracks.Count){
-            foreach($file in (Get-ChildItem -File -Filter '*.mp3')){
-                $tracks[(Get-FileHash -LiteralPath $file.FullName).Hash]=$file.FullName
-            }
-        }
-        if(!$tracks[$entry.Value]){throw "Missing original MP3 for $base. Check the supplied files in the project root."}
-        Copy-Item -LiteralPath $tracks[$entry.Value] -Destination $media
-    }
-    if((Get-FileHash -LiteralPath $media).Hash -ne $entry.Value){throw "The recording for $base changed. Check the chart before rebuilding."}
-}
+# Reject stale media in an existing destination rather than including it by accident.
+$media=Get-ChildItem -LiteralPath $dest -File -Recurse | Where-Object { $_.Extension -match '^\.(mp3|wav|m4a|flac|aac|ogg|opus|weba|webm|mp4|jpg|jpeg|lrc)$' }
+if($media){ throw "Move legacy media out of the build folder before building: $($media.FullName -join ', ')" }
+Copy-Item -LiteralPath 'NOTICE.md' -Destination 'CallLeader'
 $lic='CallLeader\licenses'
 New-Item -ItemType Directory $lic -Force | Out-Null
 Copy-Item -LiteralPath '.work\packages\three\LICENSE' -Destination "$lic\three.txt"

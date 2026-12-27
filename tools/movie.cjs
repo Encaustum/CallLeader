@@ -9,15 +9,15 @@ const start=69.1,duration=16,fps=50;
   p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
   await p.addInitScript(()=>{window.requestAnimationFrame=()=>0});
   await p.route('**/app.js',r=>r.fulfill({path:'.work/movie.js',contentType:'text/javascript'}));
-  await p.goto(pathToFileURL('CallLeader/app/index.html').href);
+  await p.goto(pathToFileURL('CallLeader/app/index.html').href);await require('./silent.cjs')(p);
   await p.waitForFunction(()=>window.renderTime&&document.querySelector('#audio').readyState>2,null,{polling:50,timeout:6000});
   await p.evaluate(()=>document.fonts.ready);
   fs.mkdirSync('qa',{recursive:true});
   encoder=spawn(ff,['-y','-v','error','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','pipe:0',
-    '-ss',String(start),'-t',String(duration),'-i','CallLeader/app/assets/kokoro.mp3','-map','0:v:0','-map','1:a:0','-map_metadata','-1',
+    '-an','-map_metadata','-1',
     '-vf','scale=in_range=full:out_range=limited:out_color_matrix=bt709,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',
-    '-c:v','libx264','-crf','16','-preset','fast','-threads','6','-c:a','aac','-b:a','224k',
-    '-af','afade=t=in:st=0:d=0.1,afade=t=out:st=15.72:d=0.28','-t',String(duration),'-movflags','+faststart','qa/CallLeader-preview.mp4'],
+    '-c:v','libx264','-crf','16','-preset','fast','-threads','6',
+    '-t',String(duration),'-movflags','+faststart','qa/CallLeader-preview.mp4'],
    {windowsHide:true,stdio:['pipe','ignore','inherit']});
   done=once(encoder,'exit');
   encoder.stdin.on('error',e=>errors.push(e.message));
